@@ -4,4 +4,6 @@ pydantic
 streamlit
 requests
 ollama
+chromadb
+sentence-transformers
 

@@ -1,0 +1,38 @@
+
+services:
+  api:
+    build: .
+    container_name: deployed-ai-api
+    network_mode: host
+    environment:
+      PROJECT2_PATH: /projects/Second
+      RAG_DB_PATH: /data/chroma_db
+      OLLAMA_HOST: http://127.0.0.1:11434
+      HF_HOME: /root/.cache/huggingface
+      AGENT_LOG_FILE: /agent_logs/agent_runs.jsonl
+    volumes:
+      - ${HOME}/Documents/MyProjects/CV/Second:/projects/Second:ro
+      - ${HOME}/Documents/MyProjects/CV/First/chroma_db:/data/chroma_db
+      - ${HOME}/.cache/huggingface:/root/.cache/huggingface
+      - ${HOME}/Documents/MyProjects/CV/Third/logs:/agent_logs
+    restart: unless-stopped
+
+  frontend:
+    build: .
+    container_name: deployed-ai-frontend
+    command:
+      - streamlit
+      - run
+      - frontend.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+    ports:
+      - "8501:8501"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      API_URL: http://host.docker.internal:8000
+    depends_on:
+      - api
+    restart: unless-stopped
+

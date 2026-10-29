@@ -12,3 +12,6 @@ htmlcov/
 
 *.log
 
+
+# Local agent tooling
+.agents/
